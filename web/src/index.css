@@ -1,0 +1,63 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@import "@fontsource-variable/inter-tight";
+@import "@fontsource-variable/newsreader/opsz.css";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  --font-sans: "Inter Tight Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+
+  /* A light palette, named so that 100 is the strongest ink and 900 the page. */
+  --color-ink-950: #f4f5f6;
+  --color-ink-900: #ffffff;
+  --color-ink-850: #fbfbfc;
+  --color-ink-800: #f4f5f6;
+  --color-ink-700: #e6e7ea;
+  --color-ink-600: #d9dbe0;
+  --color-ink-500: #a5a9b2;
+  --color-ink-400: #7b7f8a;
+  --color-ink-300: #5b606b;
+  --color-ink-200: #383c45;
+  --color-ink-100: #14161c;
+
+  --color-shard-300: #1f78dc;
+  --color-shard-400: #2b8bf2;
+  --color-shard-500: #2b8bf2;
+  --color-shard-600: #1f78dc;
+  --color-shard-700: #1665bd;
+  --color-shard-900: #0b3a70;
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+}
+
+@layer base {
+  html { color-scheme: light; scroll-behavior: smooth; }
+  body {
+    @apply bg-ink-900 text-ink-100 font-sans antialiased;
+    letter-spacing: -0.01em;
+  }
+  ::selection { @apply bg-shard-500/25 text-ink-100; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-shard-400; }
+}
+
+@layer components {
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgb(20 22 28 / 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(20 22 28 / 0.04) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .glow { box-shadow: 0 0 0 1px rgb(248 81 73 / 0.25), 0 20px 80px -20px rgb(248 81 73 / 0.35); }
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-ink-800) 25%, var(--color-ink-700) 50%, var(--color-ink-800) 75%);
+    background-size: 200% 100%;
+    @apply animate-shimmer rounded;
+  }
+  .scrollbar-thin { scrollbar-width: thin; scrollbar-color: var(--color-ink-600) transparent; }
+}
