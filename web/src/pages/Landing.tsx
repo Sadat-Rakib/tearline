@@ -111,8 +111,9 @@ export default function Landing() {
   return (
     <div className="lp">
       <div className="lp-sheet">
-        <Hero />
-        <Intro />
+        <Hero>
+          <Intro />
+        </Hero>
         <Strip />
         <Features />
         <Connect />
@@ -135,7 +136,7 @@ const MENU = [
   { href: REPO, label: "Source code", note: "GitHub" },
 ];
 
-function Hero() {
+function Hero({ children }: { children?: React.ReactNode }) {
   const art = useAssets();
   const [menu, setMenu] = useState(false);
   const [fallback, setFallback] = useState(false);
@@ -203,6 +204,7 @@ function Hero() {
           )}
         </div>
       </nav>
+      <div className="lp-hero__stage">{children}</div>
       <div className={`lp-hint ${hint ? "" : "is-gone"}`}>Move to tear through the wall</div>
     </header>
   );
@@ -225,7 +227,7 @@ const FACES = [
 ];
 
 function Intro() {
-  const [ref, inView] = useInView<HTMLElement>({ threshold: 0.1 });
+  const [ref, inView] = useInView<HTMLDivElement>({ threshold: 0.1 });
   const navigate = useNavigate();
   const [value, setValue] = useState("");
   const submit = (event: React.FormEvent) => {
@@ -235,7 +237,7 @@ function Intro() {
     navigate(isUrl(text) ? `/app?url=${encodeURIComponent(/^https?:/i.test(text) ? text : `https://${text}`)}` : `/app?q=${encodeURIComponent(text)}`);
   };
   return (
-    <section ref={ref} className="lp-intro">
+    <div ref={ref} className="lp-intro">
       <div className="lp-social">
         <div className="lp-avatars" aria-hidden="true">
           {FACES.map((face, index) => (
@@ -263,7 +265,7 @@ function Intro() {
         </button>
       </form>
       )}
-    </section>
+    </div>
   );
 }
 
@@ -744,13 +746,14 @@ const FAQS = [
 function Faq() {
   const [ref, inView] = useInView<HTMLElement>();
   return (
-    <section ref={ref} className="lp-section">
-      <div className={`lp-section__head lp-reveal ${inView ? "is-in" : ""}`}>
-        <div>
-          <div className="lp-kicker">Questions</div>
-          <h2 className="lp-serif">Good to know</h2>
-        </div>
-        <p>{STATIC ? "Open source under the MIT license. Read the code and run your own." : "Open source under the MIT license. Read the code, run your own, or use this one."}</p>
+    <section ref={ref} className="lp-section lp-faqwrap">
+      <div className={`lp-faqwrap__side lp-reveal ${inView ? "is-in" : ""}`}>
+        <div className="lp-kicker">Questions</div>
+        <h2 className="lp-serif">Good to know</h2>
+        <p>Short answers about cost, limits and what {BRAND} keeps. Open a question to read more.</p>
+        <a className="lp-btn" href="#connect">
+          Get started
+        </a>
       </div>
       <div className={`lp-faq lp-reveal ${inView ? "is-in" : ""}`} style={{ transitionDelay: "80ms" }}>
         {FAQS.map(([question, answer]) => (
