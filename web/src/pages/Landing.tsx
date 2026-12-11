@@ -23,10 +23,13 @@ import {
 } from "lucide-react";
 import "../landing.css";
 import { TearCanvas } from "../components/TearCanvas";
-import { Shard } from "../components/Logo";
-import { useAssets } from "../lib/assets";
+import { Mark } from "../components/Logo";
+import { CLIENTS, ICONS } from "../lib/agents";
+import { createAvatar } from "@dicebear/core";
+import { notionists } from "@dicebear/collection";
+import { useAssets, useHeroUnder } from "../lib/assets";
 import { useHealth } from "../lib/useHealth";
-import { APP_REPO, BRAND, ENGINE, IMAGE, REPO, SLUG, STATIC } from "../lib/mode";
+import { APP_REPO, BRAND, IMAGE, REPO, SLUG, STATIC } from "../lib/mode";
 
 // MARK: Helpers
 
@@ -134,6 +137,7 @@ const MENU = [
 
 function Hero() {
   const art = useAssets();
+  const under = useHeroUnder();
   const [menu, setMenu] = useState(false);
   const [fallback, setFallback] = useState(false);
   const [hint, setHint] = useState(true);
@@ -155,11 +159,11 @@ function Hero() {
   return (
     <header ref={hero} className="lp-hero" style={art ? { backgroundImage: `url("${art.skySmall}")` } : undefined}>
       {art && fallback && <div className="lp-hero__fallback" style={{ backgroundImage: `url("${art.sky}")` }} />}
-      {art && !fallback && <TearCanvas mode="hero" paper={art.sky} under={art.painting} hand={art.hand} onReady={onReady} />}
+      {art && under && !fallback && <TearCanvas mode="hero" paper={art.sky} under={under} hand={art.hand} onReady={onReady} />}
       <nav className="lp-nav" aria-label="Main">
         <div>
           <div className="lp-brand">
-            <Shard className="h-[26px] w-[20px]" />
+            <Mark className="lp-brand__mark" />
             <span className="lp-brand__name">{BRAND}</span>
             <button className="lp-menu" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
               <span className="lp-menu__lines">
@@ -207,8 +211,21 @@ function Hero() {
 
 // MARK: Intro
 
+// Cartoon people (DiceBear Notionists, CC0) next to the agents they work with.
+const person = (seed: string, backgroundColor: string) =>
+  createAvatar(notionists, { seed, backgroundColor: [backgroundColor], scale: 110 }).toDataUri();
+
+const FACES = [
+  { key: "ana", src: person("Ana", "dbeafe"), title: "", agent: false },
+  { key: "kofi", src: person("Kofi", "fde68a"), title: "", agent: false },
+  { key: "mei", src: person("Mei", "e9d5ff"), title: "", agent: false },
+  { key: "claude", src: ICONS.claudeCode, title: "Claude Code", agent: true },
+  { key: "codex", src: ICONS.codex, title: "Codex", agent: true },
+  { key: "opencode", src: ICONS.opencode, title: "OpenCode", agent: true },
+  { key: "zai", src: ICONS.zai, title: "Z Code", agent: true },
+];
+
 function Intro() {
-  const art = useAssets();
   const [ref, inView] = useInView<HTMLElement>({ threshold: 0.1 });
   const navigate = useNavigate();
   const [value, setValue] = useState("");
@@ -222,16 +239,14 @@ function Intro() {
     <section ref={ref} className="lp-intro">
       <div className="lp-social">
         <div className="lp-avatars" aria-hidden="true">
-          {["0% 0%", "100% 0%", "0% 100%", "100% 100%"].map((position, index) => (
-            <span
-              key={position}
-              className="lp-avatar"
-              style={{ backgroundImage: art ? `url("${art.avatars}")` : undefined, backgroundPosition: position, animationDelay: `${200 + index * 110}ms` }}
-            />
+          {FACES.map((face, index) => (
+            <span key={face.key} className={`lp-avatar ${face.agent ? "lp-avatar--agent" : ""}`} title={face.title} style={{ animationDelay: `${200 + index * 90}ms` }}>
+              <img src={face.src} alt="" draggable={false} />
+            </span>
           ))}
         </div>
         <span className="lp-social__divider" />
-        <span className="lp-social__text">For people and the AI agents they build</span>
+        <span className="lp-social__text">For people and their AI agents</span>
       </div>
       <h1 className="lp-headline lp-serif">
         <Lines lines={["Search the web,", "read what's blocked"]} inView={inView} />
@@ -254,11 +269,24 @@ function Intro() {
 }
 
 function InstallLine() {
-  const command = `claude mcp add -s user ${SLUG} -- docker run -i --rm --pull=always ${IMAGE}`;
+  const [index, setIndex] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const [paused, setPaused] = useState(false);
   const [copied, setCopied] = useState(false);
+  const client = CLIENTS[index];
+  useEffect(() => {
+    if (!auto || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => setIndex((index + 1) % CLIENTS.length), 3600);
+    return () => window.clearTimeout(timer);
+  }, [index, auto, paused]);
+  const pick = (next: number) => {
+    setAuto(false);
+    setIndex(next);
+  };
   const copy = async () => {
+    setAuto(false);
     try {
-      await navigator.clipboard.writeText(command);
+      await navigator.clipboard.writeText(client.command);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
     } catch {
@@ -266,80 +294,65 @@ function InstallLine() {
     }
   };
   return (
-    <div className="lp-try lp-try--install">
-      <input readOnly value={command} aria-label={`Command to add ${BRAND} to Claude Code`} onFocus={(event) => event.currentTarget.select()} />
-      <button className="lp-btn" type="button" onClick={copy}>
-        {copied ? "Copied" : "Copy"}
-      </button>
+    <div className="lp-install" onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}>
+      <div className="lp-agents" role="tablist" aria-label="Your agent">
+        {CLIENTS.map((item, at) => (
+          <button key={item.name} type="button" role="tab" aria-selected={at === index} className={at === index ? "is-active" : ""} onClick={() => pick(at)}>
+            {item.icon ? <img src={item.icon} alt="" /> : <CodeGlyph />}
+            {item.name}
+            {at === index && auto && !paused && <i className="lp-agents__progress" />}
+          </button>
+        ))}
+      </div>
+      <div className="lp-try lp-try--install">
+        <input key={client.name} readOnly value={client.command} aria-label={`Command to add ${BRAND} to ${client.name}`} onFocus={(event) => event.currentTarget.select()} />
+        <button className="lp-btn" type="button" onClick={copy}>
+          {copied ? "Copied" : "Copy"}
+        </button>
+      </div>
+      <p className="lp-install__where">
+        {client.where} · needs Docker
+      </p>
     </div>
+  );
+}
+
+function CodeGlyph() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 6l-4 4 4 4M13 6l4 4-4 4" />
+    </svg>
   );
 }
 
 // MARK: Strip
 
-const STRIP: { name: string; style: React.CSSProperties; glyph?: "ring" | "disc" | "bars" | "link" | "terminal" }[] = [
-  { name: "Claude Code", style: { fontWeight: 300 }, glyph: "ring" },
-  { name: "Codex", style: { fontWeight: 600 }, glyph: "disc" },
-  { name: "Cursor", style: {}, glyph: "bars" },
-  { name: "vs code", style: { fontFamily: "var(--serif)", fontSize: 22 } },
-  { name: "OPENCODE", style: { letterSpacing: "0.06em", fontWeight: 500 } },
-  { name: "PI AGENT", style: { fontSize: 13, letterSpacing: "0.3em", fontWeight: 600 }, glyph: "terminal" },
-  { name: "any MCP client", style: {}, glyph: "link" },
+const STRIP: { name: string; icon?: string; code?: boolean }[] = [
+  { name: "Claude Code", icon: ICONS.claudeCode },
+  { name: "Codex", icon: ICONS.codex },
+  { name: "Cursor", icon: ICONS.cursor },
+  { name: "VS Code", code: true },
+  { name: "OpenCode", icon: ICONS.opencode },
+  { name: "Z Code", icon: ICONS.zai },
+  { name: "Gemini CLI", icon: ICONS.geminiCli },
+  { name: "Any MCP client", code: true },
 ];
 
-function Glyph({ kind }: { kind?: string }) {
-  if (kind === "ring")
-    return (
-      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4">
-        <circle cx="10" cy="10" r="7" />
-        <circle cx="10" cy="10" r="2" fill="currentColor" />
-      </svg>
-    );
-  if (kind === "disc")
-    return (
-      <svg viewBox="0 0 20 20" fill="currentColor">
-        <circle cx="10" cy="10" r="8" opacity=".3" />
-        <path d="M10 3l2 7-2 7-2-7z" />
-      </svg>
-    );
-  if (kind === "bars")
-    return (
-      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <circle cx="10" cy="10" r="7.5" />
-        <path d="M5 14l10-8" />
-      </svg>
-    );
-  if (kind === "link")
-    return (
-      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
-        <rect x="2" y="7" width="9" height="6" rx="3" />
-        <rect x="9" y="7" width="9" height="6" rx="3" />
-      </svg>
-    );
-  if (kind === "terminal")
-    return (
-      <svg viewBox="0 0 20 20" fill="currentColor">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <rect key={i} x={3 + i * 3} y="4" width={i % 2 ? 1 : 2} height="12" />
-        ))}
-      </svg>
-    );
-  return null;
-}
-
 function Strip() {
-  const set = [{ name: "Works with", style: {}, glyph: undefined, label: true }, ...STRIP];
   return (
-    <div className="lp-strip" aria-label="Works with Claude Code, Codex, Cursor, VS Code, OpenCode, Pi and any MCP client">
+    <div className="lp-strip" aria-label="Works with Claude Code, Codex, Cursor, VS Code, OpenCode, Z Code, Gemini CLI and any MCP client">
       <div className="lp-strip__track">
-        {[0, 1, 2].map((copy) =>
-          set.map((item) => (
-            <div key={`${copy}-${item.name}`} className={`lp-cell ${"label" in item ? "lp-cell--label" : ""}`} style={item.style} aria-hidden={copy > 0}>
-              <Glyph kind={item.glyph} />
+        {[0, 1, 2].map((copy) => [
+          <div key={`${copy}-label`} className="lp-cell lp-cell--label" aria-hidden={copy > 0}>
+            Works with
+          </div>,
+          ...STRIP.map((item) => (
+            <div key={`${copy}-${item.name}`} className="lp-cell" aria-hidden={copy > 0}>
+              {item.icon ? <img src={item.icon} alt="" /> : <CodeGlyph />}
               {item.name}
             </div>
           )),
-        )}
+        ])}
       </div>
     </div>
   );
@@ -385,7 +398,7 @@ const TABS: Tab[] = [
   {
     tab: "Search",
     heading: "One query, several engines",
-    paragraph: "A private SearXNG inside the server asks several search engines at once and merges what they find. No accounts and no API keys.",
+    paragraph: "A private open-source search engine inside the server asks several search engines at once and merges what they find. No accounts and no API keys.",
     items: [
       { icon: Layers, label: "Merged results", text: "Ranked across engines" },
       { icon: Sparkles, label: "Instant answers", text: "Answers and infoboxes on top" },
@@ -625,8 +638,7 @@ function ConnectSections({ health }: { health: { access_key: boolean; rate_per_m
     ],
     "Your own machine": [
       { label: "Pull the image first", code: `docker pull ${IMAGE}` },
-      { label: "Claude Code", code: `claude mcp add -s user ${SLUG} -- docker run -i --rm --pull=always ${IMAGE}` },
-      { label: "Codex", code: `codex mcp add ${SLUG} -- docker run -i --rm --pull=always ${IMAGE}` },
+      ...CLIENTS.map((client) => ({ label: `${client.name}: ${client.where.toLowerCase()}`, code: client.command })),
     ],
     "Host this app": [
       { label: "Build and run", code: `git clone ${APP_REPO}\ncd sharp-search-web\ndocker build --target web -t ${SLUG} .\ndocker run -p 8080:8080 ${SLUG}` },
@@ -721,7 +733,7 @@ function Api() {
 // MARK: FAQ
 
 const FAQS = [
-  ["Is it really free, with no API keys?", "Yes. Search goes through SearXNG, an open-source engine that queries public search engines, and pages are fetched directly. There's no account and no paid service behind it."],
+  ["Is it really free, with no API keys?", "Yes. Search goes through open-source engines that query public search engines, and pages are fetched directly. There's no account and no paid service behind it."],
   ["Which pages can't it read?", "Pages that need a sign-in, a visual CAPTCHA, or that refuse every automated visitor. In the benchmark it read about two of every three bot-protected pages, and ordinary pages almost always work."],
   ["Can it reach my private network?", "No. Every address, including each redirect, is resolved and checked first, and only public IP addresses are allowed. Bot-check scripts run with no file, process or network access."],
   STATIC
@@ -770,11 +782,11 @@ function NightBand() {
         <div className="lp-band__bottom">
           <p>Search, read and hand your agent the pages it couldn't get to before.</p>
           {STATIC ? (
-            <a href="#connect" className="lp-btn lp-btn--white">
+            <a href="#connect" className="lp-btn lp-btn--band">
               Get started
             </a>
           ) : (
-            <Link to="/app" className="lp-btn lp-btn--white">
+            <Link to="/app" className="lp-btn lp-btn--band">
               Open the app
             </Link>
           )}
@@ -799,27 +811,14 @@ function FooterLive() {
 function FooterRow({ status }: { status?: string }) {
   return (
     <footer className="lp-footer">
-      <span>
-        © 2026 {BRAND} · Built on{" "}
-        <a href={ENGINE} target="_blank" rel="noreferrer">
-          sharp-search
-        </a>{" "}
-        · MIT license
-      </span>
-      <nav>
-        <a href={REPO} target="_blank" rel="noreferrer">
-          Source
-        </a>
-        ·<a href="#api">API</a>
-        {status && (
-          <>
-            ·
-            <a href="/api/health" title="Server status">
-              Status: {status}
-            </a>
-          </>
-        )}
-      </nav>
+      <span>© 2026 {BRAND}</span>
+      {status && (
+        <nav>
+          <a href="/api/health" title="Server status">
+            Status: {status}
+          </a>
+        </nav>
+      )}
     </footer>
   );
 }

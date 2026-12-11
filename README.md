@@ -103,6 +103,8 @@ Browsers can only call the API from the site itself; other origins get a 403. Re
 
 To deploy, `fly.toml` (Fly.io) and `render.yaml` (Render) are ready to use, and any host that runs a Dockerfile works with `--target web`. The server needs about 1 GB of memory, since it runs SearXNG and solves bot checks in a sandbox. No API keys are needed.
 
+The hero shows a painted browser window through the torn sky. To use your own picture instead, save it as `web/public/art/hero-under.webp` (16:9, about 2400×1350); the page picks it up on the next build.
+
 To work on the frontend (`web/`, Vite + React + Tailwind), run the server with `make web`, then `make web-dev` for hot reload on http://localhost:5173.
 
 ## How it works

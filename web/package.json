@@ -10,6 +10,8 @@
     "build:static": "tsc -b && VITE_STATIC=1 vite build"
   },
   "dependencies": {
+    "@dicebear/collection": "^9.4.3",
+    "@dicebear/core": "^9.4.3",
     "clsx": "^2.1.1",
     "lucide-react": "^1.89.0",
     "motion": "^15.0.2",

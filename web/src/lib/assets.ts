@@ -36,6 +36,32 @@ function remoteWorks() {
   return probe;
 }
 
+// The hero's under-layer: your own picture at web/public/art/hero-under.webp when it's there,
+// otherwise a painted browser window.
+let under: Promise<string> | null = null;
+export function heroUnder() {
+  under ??= new Promise((resolve) => {
+    const file = `${import.meta.env.BASE_URL}art/hero-under.webp`;
+    const test = new Image();
+    test.onload = () => resolve(file);
+    test.onerror = () => resolve(painted("browser"));
+    test.src = file;
+  });
+  return under;
+}
+
+export function useHeroUnder() {
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    heroUnder().then((value) => live && setSrc(value));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return src;
+}
+
 // The address to use for each image: the photo, or a painted stand-in (and no hand) when photos can't load.
 export function useAssets() {
   const [remote, setRemote] = useState<boolean | null>(PREVIEW ? false : null);

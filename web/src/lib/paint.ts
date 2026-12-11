@@ -2,7 +2,7 @@
 // Used when the photos can't load (a blocked host, an offline preview), so the torn-sky
 // effect and the image cards still have something real to show.
 
-type Key = "sky" | "skySmall" | "painting" | "statues" | "night" | "avatars";
+type Key = "sky" | "skySmall" | "painting" | "statues" | "night" | "avatars" | "browser";
 
 const cache = new Map<Key, string>();
 
@@ -136,6 +136,122 @@ function statues(w: number, h: number) {
   return node;
 }
 
+function rounded(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  c.beginPath();
+  c.roundRect(x, y, w, h, r);
+}
+
+// An open browser window showing a clean page as Markdown, for under the torn sky.
+function browser(w: number, h: number) {
+  const [node, c] = canvas(w, h);
+  const random = rng(17);
+  const ground = c.createLinearGradient(0, 0, w, h);
+  ground.addColorStop(0, "#e9eef7");
+  ground.addColorStop(1, "#d7e1f0");
+  c.fillStyle = ground;
+  c.fillRect(0, 0, w, h);
+  glow(c, w * 0.5, h * 0.45, w * 0.45, "rgba(255,255,255,A)", 0.7);
+
+  const x = w * 0.08, y = h * 0.1, bw = w * 0.84, bh = h * 0.84, r = 18;
+  c.save();
+  c.shadowColor = "rgba(20,30,60,0.28)";
+  c.shadowBlur = 60;
+  c.shadowOffsetY = 24;
+  c.fillStyle = "#ffffff";
+  rounded(c, x, y, bw, bh, r);
+  c.fill();
+  c.restore();
+  c.save();
+  rounded(c, x, y, bw, bh, r);
+  c.clip();
+
+  // Title bar, tabs and address bar.
+  c.fillStyle = "#eef0f3";
+  c.fillRect(x, y, bw, 96);
+  ["#ff5f57", "#febc2e", "#28c840"].forEach((color, i) => {
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(x + 32 + i * 24, y + 26, 7, 0, Math.PI * 2);
+    c.fill();
+  });
+  c.fillStyle = "#ffffff";
+  rounded(c, x + 120, y + 10, 260, 34, 10);
+  c.fill();
+  c.fillStyle = "#2b8bf2";
+  c.fillRect(x + 136, y + 22, 12, 12);
+  c.fillStyle = "#9aa1ad";
+  c.fillRect(x + 158, y + 24, 150, 8);
+  c.fillStyle = "#dfe2e7";
+  rounded(c, x + 392, y + 16, 200, 26, 8);
+  c.fill();
+  c.fillStyle = "#ffffff";
+  rounded(c, x + 24, y + 54, bw - 48, 32, 16);
+  c.fill();
+  c.fillStyle = "#3aa76d";
+  c.beginPath();
+  c.arc(x + 46, y + 70, 6, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = "#7b7f8a";
+  c.font = "500 17px ui-monospace, Menlo, monospace";
+  c.fillText("https://", x + 62, y + 76);
+  c.fillStyle = "#b9bec7";
+  c.fillRect(x + 140, y + 66, 260, 9);
+
+  // Page: a sidebar of results and a page read as Markdown.
+  const top = y + 96;
+  c.fillStyle = "#f7f8fa";
+  c.fillRect(x, top, bw * 0.3, bh - 96);
+  for (let i = 0; i < 6; i++) {
+    const ry = top + 34 + i * 92;
+    c.fillStyle = i === 1 ? "#e6f1fe" : "#ffffff";
+    rounded(c, x + 22, ry, bw * 0.3 - 44, 74, 10);
+    c.fill();
+    c.fillStyle = i === 1 ? "#2b8bf2" : "#c9ced6";
+    c.fillRect(x + 40, ry + 18, (bw * 0.3 - 90) * (0.6 + random() * 0.35), 10);
+    c.fillStyle = "#dfe2e7";
+    c.fillRect(x + 40, ry + 38, (bw * 0.3 - 90) * 0.9, 7);
+    c.fillRect(x + 40, ry + 52, (bw * 0.3 - 90) * (0.4 + random() * 0.4), 7);
+  }
+  const px = x + bw * 0.3 + 64, pw = bw * 0.7 - 128;
+  let py = top + 56;
+  c.fillStyle = "#c3c8d0";
+  c.font = "600 30px ui-monospace, Menlo, monospace";
+  c.fillText("#", px, py + 26);
+  c.fillStyle = "#14161c";
+  c.fillRect(px + 34, py + 4, pw * 0.55, 26);
+  py += 70;
+  for (let block = 0; block < 3; block++) {
+    const lines = 3 + Math.floor(random() * 2);
+    for (let i = 0; i < lines; i++) {
+      c.fillStyle = "#cfd3da";
+      c.fillRect(px, py, pw * (i === lines - 1 ? 0.45 + random() * 0.3 : 0.88 + random() * 0.12), 10);
+      py += 24;
+    }
+    py += 22;
+    if (block === 0) {
+      c.fillStyle = "#14161c";
+      rounded(c, px, py, pw, 110, 10);
+      c.fill();
+      ["#7cc4ff", "#c9a2ff", "#9be59b"].forEach((color, i) => {
+        c.fillStyle = color;
+        c.fillRect(px + 24, py + 24 + i * 24, pw * (0.25 + random() * 0.4), 9);
+      });
+      py += 140;
+    }
+    if (block === 1) {
+      c.fillStyle = "#c3c8d0";
+      c.font = "600 24px ui-monospace, Menlo, monospace";
+      c.fillText("##", px, py + 18);
+      c.fillStyle = "#383c45";
+      c.fillRect(px + 40, py + 2, pw * 0.38, 18);
+      py += 48;
+    }
+  }
+  c.restore();
+  grain(c, w, h, 6, random);
+  return node;
+}
+
 function avatars(size: number) {
   const [node, c] = canvas(size, size);
   const half = size / 2;
@@ -174,6 +290,7 @@ export function painted(key: Key): string {
     : key === "painting" ? painting(1400, 1000)
     : key === "night" ? night(1600, 700)
     : key === "statues" ? statues(1000, 1000)
+    : key === "browser" ? browser(1600, 1000)
     : avatars(200);
   const url = node.toDataURL("image/jpeg", 0.86);
   cache.set(key, url);
