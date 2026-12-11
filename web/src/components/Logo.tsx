@@ -1,3 +1,4 @@
+import { BRAND } from "../lib/mode";
 export function Shard({ className = "h-6 w-6" }: { className?: string }) {
   return (
     <svg viewBox="16 0 84 120" className={className} aria-hidden="true">
@@ -12,7 +13,7 @@ export function Logo() {
     <span className="flex items-center gap-2">
       <Shard className="h-6 w-5" />
       <span className="text-[20px] font-medium tracking-[-0.03em] text-ink-100">
-        sharp-search
+        {BRAND}
       </span>
     </span>
   );

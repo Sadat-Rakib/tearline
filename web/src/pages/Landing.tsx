@@ -26,7 +26,7 @@ import { TearCanvas } from "../components/TearCanvas";
 import { Shard } from "../components/Logo";
 import { useAssets } from "../lib/assets";
 import { useHealth } from "../lib/useHealth";
-import { IMAGE, REPO, STATIC } from "../lib/mode";
+import { APP_REPO, BRAND, ENGINE, IMAGE, REPO, SLUG, STATIC } from "../lib/mode";
 
 // MARK: Helpers
 
@@ -103,7 +103,7 @@ function Code({ label, code }: { label: string; code: string }) {
 
 export default function Landing() {
   useEffect(() => {
-    document.title = "sharp-search: web search and page reading that passes bot checks";
+    document.title = `${BRAND}: web search and page reading that passes bot checks`;
   }, []);
   return (
     <div className="lp">
@@ -160,7 +160,7 @@ function Hero() {
         <div>
           <div className="lp-brand">
             <Shard className="h-[26px] w-[20px]" />
-            <span className="lp-brand__name">sharp-search</span>
+            <span className="lp-brand__name">{BRAND}</span>
             <button className="lp-menu" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
               <span className="lp-menu__lines">
                 <span />
@@ -237,7 +237,7 @@ function Intro() {
         <Lines lines={["Search the web,", "read what's blocked"]} inView={inView} />
       </h1>
       <p className="lp-lede">
-        sharp-search finds pages and turns them into clean Markdown, including pages behind bot checks. No browser and no API keys.
+        {BRAND} finds pages and turns them into clean Markdown, including pages behind bot checks. No browser and no API keys.
       </p>
       {STATIC ? (
         <InstallLine />
@@ -254,7 +254,7 @@ function Intro() {
 }
 
 function InstallLine() {
-  const command = `claude mcp add -s user sharp-search -- docker run -i --rm --pull=always ${IMAGE}`;
+  const command = `claude mcp add -s user ${SLUG} -- docker run -i --rm --pull=always ${IMAGE}`;
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -267,7 +267,7 @@ function InstallLine() {
   };
   return (
     <div className="lp-try lp-try--install">
-      <input readOnly value={command} aria-label="Command to add sharp-search to Claude Code" onFocus={(event) => event.currentTarget.select()} />
+      <input readOnly value={command} aria-label={`Command to add ${BRAND} to Claude Code`} onFocus={(event) => event.currentTarget.select()} />
       <button className="lp-btn" type="button" onClick={copy}>
         {copied ? "Copied" : "Copy"}
       </button>
@@ -373,7 +373,7 @@ const TABS: Tab[] = [
       note: "Higher is better",
       bars: [
         { name: "Exa", value: 69, label: "Exa" },
-        { name: "sharp-search", value: 66, label: "sharp" },
+        { name: BRAND, value: 66, label: "Tearline" },
         { name: "Scrapling stealth", value: 48, label: "Scrap." },
         { name: "mcp-searxng", value: 38, label: "searx" },
         { name: "wigolo", value: 31, label: "wigolo" },
@@ -397,7 +397,7 @@ const TABS: Tab[] = [
       tag: "30/30",
       note: "Higher is better",
       bars: [
-        { name: "sharp-search", value: 100, label: "sharp" },
+        { name: BRAND, value: 100, label: "Tearline" },
         { name: "Exa", value: 97, label: "Exa" },
         { name: "mcp-searxng", value: 97, label: "searx" },
         { name: "open-webSearch", value: 87, label: "openWS" },
@@ -423,7 +423,7 @@ const TABS: Tab[] = [
       note: "Lower is better",
       bars: [
         { name: "Fetch MCP", value: 94, label: "Fetch" },
-        { name: "sharp-search", value: 235, label: "sharp" },
+        { name: BRAND, value: 235, label: "Tearline" },
         { name: "Scrapling HTTP", value: 240, label: "Scr.H" },
         { name: "Playwright MCP", value: 773, label: "Playw." },
         { name: "Scrapling stealth", value: 1226, label: "Scr.S" },
@@ -447,7 +447,7 @@ const TABS: Tab[] = [
       tag: "974",
       note: "Lower is better",
       bars: [
-        { name: "sharp-search", value: 974, label: "sharp" },
+        { name: BRAND, value: 974, label: "Tearline" },
         { name: "Fetch MCP", value: 1161, label: "Fetch" },
         { name: "Claude Code built-in", value: 2024, label: "Claude" },
         { name: "Exa", value: 2430, label: "Exa" },
@@ -502,7 +502,7 @@ function Features() {
   const tab = TABS[shown];
   const chart = TABS[active].chart;
   const max = Math.max(...chart.bars.map((bar) => bar.value));
-  const mine = chart.bars.find((bar) => bar.name === "sharp-search")!;
+  const mine = chart.bars.find((bar) => bar.name === BRAND)!;
 
   return (
     <section id="features" ref={ref} className="lp-features" style={{ scrollMarginTop: 20 }}>
@@ -577,7 +577,7 @@ function Features() {
                 <div
                   key={bar.label}
                   title={`${bar.name}: ${bar.value.toLocaleString()}`}
-                  className={`lp-bar ${bar.name === "sharp-search" ? "is-mine" : ""}`}
+                  className={`lp-bar ${bar.name === BRAND ? "is-mine" : ""}`}
                   style={{ height: inView ? `${Math.max(4, (bar.value / max) * 100)}%` : 0, transitionDelay: `${index * 45}ms` }}
                 />
               ))}
@@ -587,7 +587,7 @@ function Features() {
             </div>
             <div className="lp-chart__days">
               {chart.bars.map((bar) => (
-                <span key={bar.label} style={bar.name === "sharp-search" ? { color: "var(--blue)", fontWeight: 600 } : undefined}>
+                <span key={bar.label} style={bar.name === BRAND ? { color: "var(--blue)", fontWeight: 600 } : undefined}>
                   {bar.label}
                 </span>
               ))}
@@ -617,19 +617,19 @@ function ConnectSections({ health }: { health: { access_key: boolean; rate_per_m
   const keyed = health?.access_key;
   const all = {
     "This server": [
-      { label: "Claude Code", code: `claude mcp add --transport http sharp-search ${origin}/mcp${keyed ? ' --header "Authorization: Bearer YOUR_KEY"' : ""}` },
+      { label: "Claude Code", code: `claude mcp add --transport http ${SLUG} ${origin}/mcp${keyed ? ' --header "Authorization: Bearer YOUR_KEY"' : ""}` },
       {
         label: "Cursor, VS Code and other clients",
-        code: JSON.stringify({ mcpServers: { "sharp-search": { url: `${origin}/mcp`, ...(keyed ? { headers: { Authorization: "Bearer YOUR_KEY" } } : {}) } } }, null, 2),
+        code: JSON.stringify({ mcpServers: { [SLUG]: { url: `${origin}/mcp`, ...(keyed ? { headers: { Authorization: "Bearer YOUR_KEY" } } : {}) } } }, null, 2),
       },
     ],
     "Your own machine": [
-      { label: "Pull the image first", code: "docker pull ghcr.io/belluxx/sharp-search-mcp" },
-      { label: "Claude Code", code: "claude mcp add -s user sharp-search -- docker run -i --rm --pull=always ghcr.io/belluxx/sharp-search-mcp" },
-      { label: "Codex", code: "codex mcp add sharp-search -- docker run -i --rm --pull=always ghcr.io/belluxx/sharp-search-mcp" },
+      { label: "Pull the image first", code: `docker pull ${IMAGE}` },
+      { label: "Claude Code", code: `claude mcp add -s user ${SLUG} -- docker run -i --rm --pull=always ${IMAGE}` },
+      { label: "Codex", code: `codex mcp add ${SLUG} -- docker run -i --rm --pull=always ${IMAGE}` },
     ],
     "Host this app": [
-      { label: "Build and run", code: "git clone https://github.com/Belluxx/sharp-search\ncd sharp-search\ndocker build --target web -t sharp-search-web .\ndocker run -p 8080:8080 sharp-search-web" },
+      { label: "Build and run", code: `git clone ${APP_REPO}\ncd sharp-search-web\ndocker build --target web -t ${SLUG} .\ndocker run -p 8080:8080 ${SLUG}` },
       {
         label: "Optional settings",
         code: "SHARP_SEARCH_ACCESS_KEY=...   # require a key for /api and /mcp\nSHARP_SEARCH_RATE=30          # searches and reads per minute per visitor\nSHARP_SEARCH_PROXY_HOPS=1     # when behind one reverse proxy",
@@ -799,7 +799,13 @@ function FooterLive() {
 function FooterRow({ status }: { status?: string }) {
   return (
     <footer className="lp-footer">
-      <span>© 2026 sharp-search · MIT license</span>
+      <span>
+        © 2026 {BRAND} · Built on{" "}
+        <a href={ENGINE} target="_blank" rel="noreferrer">
+          sharp-search
+        </a>{" "}
+        · MIT license
+      </span>
       <nav>
         <a href={REPO} target="_blank" rel="noreferrer">
           Source

@@ -203,7 +203,7 @@ export default function AppPage() {
     <div className="flex min-h-dvh flex-col bg-ink-900">
       <header className="sticky top-0 z-30 border-b border-white/5 bg-ink-900/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 md:gap-5">
-          <Link to="/" aria-label="sharp-search home" className="shrink-0">
+          <Link to="/" aria-label="Tearline home" className="shrink-0">
             <span className="hidden sm:block">
               <Logo />
             </span>
