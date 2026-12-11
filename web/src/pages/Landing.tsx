@@ -27,7 +27,7 @@ import { Mark } from "../components/Logo";
 import { CLIENTS, ICONS } from "../lib/agents";
 import { createAvatar } from "@dicebear/core";
 import { notionists } from "@dicebear/collection";
-import { useAssets, useHeroUnder } from "../lib/assets";
+import { useAssets } from "../lib/assets";
 import { useHealth } from "../lib/useHealth";
 import { APP_REPO, BRAND, IMAGE, REPO, SLUG, STATIC } from "../lib/mode";
 
@@ -137,7 +137,6 @@ const MENU = [
 
 function Hero() {
   const art = useAssets();
-  const under = useHeroUnder();
   const [menu, setMenu] = useState(false);
   const [fallback, setFallback] = useState(false);
   const [hint, setHint] = useState(true);
@@ -159,7 +158,7 @@ function Hero() {
   return (
     <header ref={hero} className="lp-hero" style={art ? { backgroundImage: `url("${art.skySmall}")` } : undefined}>
       {art && fallback && <div className="lp-hero__fallback" style={{ backgroundImage: `url("${art.sky}")` }} />}
-      {art && under && !fallback && <TearCanvas mode="hero" paper={art.sky} under={under} hand={art.hand} onReady={onReady} />}
+      {art && !fallback && <TearCanvas mode="hero" paper={art.sky} under={art.heroUnder} hand={art.hand} onReady={onReady} />}
       <nav className="lp-nav" aria-label="Main">
         <div>
           <div className="lp-brand">
@@ -576,7 +575,7 @@ function Features() {
         }}
         onPointerLeave={() => setTilt({ x: 0, y: 0 })}
       >
-        <div className="lp-figure__img" style={{ backgroundImage: art ? `url("${art.statues}")` : undefined, transform: `translate(${-tilt.x * 10}px, ${-tilt.y * 10}px)` }} />
+        <div className="lp-figure__img" style={{ backgroundImage: art ? `url("${art.pillars}")` : undefined, transform: `translate(${-tilt.x * 10}px, ${-tilt.y * 10}px)` }} />
         <div
           className="lp-chart"
           style={{ transform: `perspective(900px) translate(${tilt.x * 14}px, ${tilt.y * 14}px) rotateY(${tilt.x * 4}deg) rotateX(${-tilt.y * 4}deg)` }}

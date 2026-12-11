@@ -103,7 +103,12 @@ Browsers can only call the API from the site itself; other origins get a 403. Re
 
 To deploy, `fly.toml` (Fly.io) and `render.yaml` (Render) are ready to use, and any host that runs a Dockerfile works with `--target web`. The server needs about 1 GB of memory, since it runs SearXNG and solves bot checks in a sandbox. No API keys are needed.
 
-The hero shows a painted browser window through the torn sky. To use your own picture instead, save it as `web/public/art/hero-under.webp` (16:9, about 2400×1350); the page picks it up on the next build.
+The landing page paints its own pictures. To use your own, add any of these to `web/public/art/` and rebuild:
+
+- `sky.webp`: the sky paper that tears, in the hero and the night band.
+- `hero-under.webp`: what shows through the tear in the hero (a browser window by default).
+- `pillars.webp`: the feature image behind the benchmark chart (a colonnade by default).
+- `night.webp`: what shows through the tear in the night band.
 
 To work on the frontend (`web/`, Vite + React + Tailwind), run the server with `make web`, then `make web-dev` for hot reload on http://localhost:5173.
 
