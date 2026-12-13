@@ -39,7 +39,7 @@ COPY web/ ./
 RUN npm run build
 
 FROM searxng/searxng:2026.11.23-a7163d091 AS base
-LABEL io.modelcontextprotocol.server.name="io.github.Belluxx/sharp-search"
+LABEL io.modelcontextprotocol.server.name="io.github.Sadat-Rakib/tearline"
 COPY --from=challenge /build/challenge /app/challenge
 COPY --from=challenge /build/runtime /app/runtime
 COPY --chown=searxng:searxng searxng/settings.yml /etc/searxng/settings.yml
