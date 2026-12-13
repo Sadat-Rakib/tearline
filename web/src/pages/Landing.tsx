@@ -129,7 +129,6 @@ export default function Landing() {
 // MARK: Hero
 
 const MENU = [
-  ...(STATIC ? [{ href: "#connect", label: "Get started", note: "Set it up" }] : [{ href: "/app", label: "Open the app", note: "Search and read" }]),
   { href: "#features", label: "Features", note: "What it does" },
   { href: "#connect", label: "Connect an agent", note: "MCP" },
   { href: "#api", label: "API", note: "JSON" },
