@@ -1,10 +1,20 @@
 # Publishes Tearline's own image to GHCR for amd64 and arm64.
-# Push a version tag (v1.2.0 publishes 1.2.0, 1.2, 1 and latest), or run it by hand from the Actions tab.
+# Runs when the server code changes on main (publishes latest and the commit's short hash),
+# when a version tag is pushed (v1.2.0 publishes 1.2.0, 1.2 and 1), or by hand from the Actions tab.
 name: image
 
 on:
   push:
+    branches: [main]
     tags: ["v*"]
+    paths:
+      - "src/**"
+      - "challenge/**"
+      - "searxng/**"
+      - "Dockerfile"
+      - "Makefile"
+      - "tests/**"
+      - ".github/workflows/image.yml"
   workflow_dispatch:
 
 permissions:
@@ -35,7 +45,8 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{major}}
-            type=raw,value=latest
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=short
       - uses: docker/build-push-action@v7
         with:
           context: .
