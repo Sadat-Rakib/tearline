@@ -1,6 +1,6 @@
 # Fly.io: `fly launch --copy-config --no-deploy`, then `fly deploy`.
 # Pick your own app name; the one below is a placeholder that `fly launch` replaces.
-app = "sharp-search"
+app = "tearline"
 primary_region = "iad"
 
 [build]
@@ -9,8 +9,8 @@ primary_region = "iad"
 
 [env]
   PORT = "8080"
-  SHARP_SEARCH_PROXY_HOPS = "1"
-  SHARP_SEARCH_RATE = "30"
+  TEARLINE_PROXY_HOPS = "1"
+  TEARLINE_RATE = "30"
 
 [http_service]
   internal_port = 8080

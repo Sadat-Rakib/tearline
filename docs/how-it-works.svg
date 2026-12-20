@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 434" width="1050" height="434" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-  <title>How sharp-search-mcp works</title>
+  <title>How Tearline works</title>
   <style>
     .box { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1; shape-rendering: crispEdges; }
-    .bar { fill: #cf222e; shape-rendering: crispEdges; }
+    .bar { fill: #2b8bf2; shape-rendering: crispEdges; }
     .container { fill: none; stroke: #afb8c1; stroke-width: 1; stroke-dasharray: 4 4; shape-rendering: crispEdges; }
     .line { fill: none; stroke: #8c959f; stroke-width: 1.25; }
     .head { fill: #8c959f; }
     .icon { fill: none; stroke: #59636e; stroke-width: 1.5; stroke-linejoin: miter; }
-    .icon.own { stroke: #cf222e; }
+    .icon.own { stroke: #2b8bf2; }
     .title { fill: #1f2328; font-size: 14px; font-weight: 600; }
     .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
     .sub, .label { fill: #59636e; font-size: 12px; }
@@ -16,12 +16,12 @@
     .mid { text-anchor: middle; }
     @media (prefers-color-scheme: dark) {
       .box { fill: #151b23; stroke: #3d444d; }
-      .bar { fill: #f85149; }
+      .bar { fill: #58a6ff; }
       .container { stroke: #3d444d; }
       .line { stroke: #656c76; }
       .head { fill: #656c76; }
       .icon { stroke: #9198a1; }
-      .icon.own { stroke: #f85149; }
+      .icon.own { stroke: #58a6ff; }
       .title { fill: #e6edf3; }
       .sub, .label, .group { fill: #9198a1; }
     }

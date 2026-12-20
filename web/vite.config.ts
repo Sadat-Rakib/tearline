@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-// In development, the API runs in the Docker image: docker run -p 8080:8080 sharp-search --web
+// In development, the API runs in the Docker image: docker run -p 8080:8080 tearline --web
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {

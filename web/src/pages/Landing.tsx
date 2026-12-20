@@ -641,10 +641,10 @@ function ConnectSections({ health }: { health: { access_key: boolean; rate_per_m
       ...CLIENTS.map((client) => ({ label: `${client.name}: ${client.where.toLowerCase()}`, code: client.command })),
     ],
     "Host this app": [
-      { label: "Build and run", code: `git clone ${APP_REPO}\ncd sharp-search-web\ndocker build --target web -t ${SLUG} .\ndocker run -p 8080:8080 ${SLUG}` },
+      { label: "Build and run", code: `git clone ${APP_REPO}\ncd ${APP_REPO.split("/").pop()}\ndocker build --target web -t ${SLUG} .\ndocker run -p 8080:8080 ${SLUG}` },
       {
         label: "Optional settings",
-        code: "SHARP_SEARCH_ACCESS_KEY=...   # require a key for /api and /mcp\nSHARP_SEARCH_RATE=30          # searches and reads per minute per visitor\nSHARP_SEARCH_PROXY_HOPS=1     # when behind one reverse proxy",
+        code: "TEARLINE_ACCESS_KEY=...   # require a key for /api and /mcp\nTEARLINE_RATE=30          # searches and reads per minute per visitor\nTEARLINE_PROXY_HOPS=1     # when behind one reverse proxy",
       },
     ],
   };

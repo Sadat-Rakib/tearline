@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Two images from one file:
-#   docker build -t sharp-search-mcp .                  the MCP server (stdio by default; --http, --web)
-#   docker build --target web -t sharp-search-web .     the same image, starting the web app by default
+#   docker build -t tearline .                         the MCP server (stdio by default; --http, --web)
+#   docker build --target web -t tearline-web .         the same image, starting the web app by default
 # Behind a TLS-intercepting proxy, pass its CA: --secret id=ca,src=/path/to/ca.crt
 # Where dl.deno.land can't be reached, --build-arg CHALLENGE_BUILD=script runs challenge.mjs with the
 # deno binary instead of compiling it, with the same permissions.

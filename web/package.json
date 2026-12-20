@@ -1,7 +1,7 @@
 {
-  "name": "sharp-search-web",
+  "name": "tearline-web",
   "private": true,
-  "version": "1.2.1",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -1,4 +1,4 @@
-IMAGE := sharp-search-mcp
+IMAGE := tearline
 PYTHON := /usr/local/searxng/.venv/bin/python
 
 .PHONY: build test check bots web-build web web-dev
@@ -19,7 +19,7 @@ bots: build
 	docker run --rm -v "$(CURDIR)/tests/bots.py:/app/bots.py:ro" -w /app --entrypoint $(PYTHON) $(IMAGE) bots.py
 
 # The web app: landing page, playground, JSON API and MCP over HTTP on one port.
-WEB_IMAGE := sharp-search-web
+WEB_IMAGE := tearline-web
 
 web-build:
 	docker build --target web -t $(WEB_IMAGE) .

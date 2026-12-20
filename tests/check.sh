@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # End-to-end tests of both transports against the live web (make check). Needs Docker and curl.
 set -u
-IMAGE=${1:-sharp-search-mcp}
+IMAGE=${1:-tearline}
 PASS=0
 FAIL=0
 

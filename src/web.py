@@ -9,10 +9,10 @@ Routes
 
 Settings, from the environment
   PORT                       port to listen on (default 8080)
-  SHARP_SEARCH_ACCESS_KEY    if set, /api and /mcp need "authorization: Bearer <key>"
-  SHARP_SEARCH_PROXY_HOPS    reverse proxies in front of the app, to find the client's IP in x-forwarded-for (default 0)
-  SHARP_SEARCH_RATE          tool calls a client may make per minute, searches and fetches together (default 30)
-  SHARP_SEARCH_WEB           directory of the built web app (default: web/ next to this file)
+  TEARLINE_ACCESS_KEY    if set, /api and /mcp need "authorization: Bearer <key>"
+  TEARLINE_PROXY_HOPS    reverse proxies in front of the app, to find the client's IP in x-forwarded-for (default 0)
+  TEARLINE_RATE          tool calls a client may make per minute, searches and fetches together (default 30)
+  TEARLINE_WEB           directory of the built web app (default: web/ next to this file)
 """
 
 import hmac
@@ -71,11 +71,11 @@ class Limiter:
 
 class App:
     def __init__(self):
-        self.key = os.environ.get("SHARP_SEARCH_ACCESS_KEY", "").strip()
-        self.hops = setting("SHARP_SEARCH_PROXY_HOPS", 0)
-        self.limiter = Limiter(setting("SHARP_SEARCH_RATE", 30))
+        self.key = os.environ.get("TEARLINE_ACCESS_KEY", "").strip()
+        self.hops = setting("TEARLINE_PROXY_HOPS", 0)
+        self.limiter = Limiter(setting("TEARLINE_RATE", 30))
         here = os.path.dirname(os.path.abspath(__file__))
-        self.root = os.path.realpath(os.environ.get("SHARP_SEARCH_WEB") or os.path.join(here, "web"))
+        self.root = os.path.realpath(os.environ.get("TEARLINE_WEB") or os.path.join(here, "web"))
         self.counts = {"search": 0, "fetch": 0}
         self.counts_lock = threading.Lock()
 
@@ -95,7 +95,7 @@ class ApiError(Exception):
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
-    server_version = "sharp-search"
+    server_version = "tearline"
     sys_version = ""
 
     # MARK: Routing
@@ -166,7 +166,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         given = (self.headers.get("authorization") or "").removeprefix("Bearer ").strip()
         if not hmac.compare_digest(given.encode(), APP.key.encode()):
-            raise ApiError(401, "This server needs an access key", {"www-authenticate": 'Bearer realm="sharp-search"'})
+            raise ApiError(401, "This server needs an access key", {"www-authenticate": 'Bearer realm="tearline"'})
 
     def check_rate(self):
         wait = APP.limiter.take(self.client())
@@ -300,7 +300,7 @@ def serve():
     APP = App()
     port = setting("PORT", server.HTTP_PORT)
     server.start_engine()
-    print(f"sharp-search: web app on http://0.0.0.0:{port}/, MCP at /mcp", file=sys.stderr, flush=True)
+    print(f"tearline: web app on http://0.0.0.0:{port}/, MCP at /mcp", file=sys.stderr, flush=True)
     httpd = ThreadingHTTPServer(("0.0.0.0", port), Handler)
     httpd.daemon_threads = True
     httpd.serve_forever()

@@ -1,7 +1,7 @@
 """MCP server with two tools: search, backed by SearXNG on loopback, and fetch, backed by fetch.py.
 
 Serves MCP over stdio (newline-delimited JSON-RPC), or with --http over Streamable HTTP at :8080/mcp.
-With --web (or SHARP_SEARCH_SERVE=web), serves the public web app, its JSON API and MCP at /mcp: see web.py.
+With --web (or TEARLINE_SERVE=web), serves the public web app, its JSON API and MCP at /mcp: see web.py.
 With --no-fallbacks, a blocked page isn't fetched again with other user agents: see Fallbacks in fetch.py.
 Usage: server.py [--http | --web] [--no-fallbacks]
 """
@@ -334,7 +334,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     options = set(sys.argv[1:])
     # Hosts that can only set environment variables, not the command, switch on the web app with this.
-    if os.environ.get("SHARP_SEARCH_SERVE", "").strip().lower() == "web" and "--http" not in options:
+    if os.environ.get("TEARLINE_SERVE", "").strip().lower() == "web" and "--http" not in options:
         options.add("--web")
     if not options <= {"--http", "--web", "--no-fallbacks"} or {"--http", "--web"} <= options:
         sys.exit(__doc__.strip())
@@ -347,7 +347,7 @@ def main():
         web.serve()
     elif "--http" in options:
         start_engine()
-        print(f"sharp-search-mcp: listening on http://0.0.0.0:{HTTP_PORT}/mcp", file=sys.stderr, flush=True)
+        print(f"tearline: listening on http://0.0.0.0:{HTTP_PORT}/mcp", file=sys.stderr, flush=True)
         ThreadingHTTPServer(("0.0.0.0", HTTP_PORT), Handler).serve_forever()
     else:
         out = protocol_output()

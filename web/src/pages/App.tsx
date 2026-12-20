@@ -27,7 +27,7 @@ type Mode = "search" | "read";
 type HistoryItem = { mode: Mode; value: string; at: number };
 type Page = { url: string; title: string; text: string; end: number; length: number; ms: number };
 
-const HISTORY = "sharp-search:history";
+const HISTORY = "tearline:history";
 const LIMITS = [5, 10, 20];
 
 function looksLikeUrl(value: string) {

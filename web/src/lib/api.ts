@@ -18,7 +18,7 @@ export type Health = {
   served: { search: number; fetch: number };
 };
 
-const KEY = "sharp-search:access-key";
+const KEY = "tearline:access-key";
 
 export class ApiError extends Error {
   constructor(message: string, public status: number) {

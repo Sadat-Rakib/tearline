@@ -1,21 +1,21 @@
 # Render Blueprint: New > Blueprint, then pick this repository.
-# The default image stage also contains the web app; SHARP_SEARCH_SERVE=web switches it on.
+# The default image stage also contains the web app; TEARLINE_SERVE=web switches it on.
 services:
   - type: web
-    name: sharp-search
+    name: tearline
     runtime: docker
     plan: standard  # 2 GB; SearXNG and the bot-check sandbox need about 1 GB
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
     envVars:
-      - key: SHARP_SEARCH_SERVE
+      - key: TEARLINE_SERVE
         value: web
       - key: PORT
         value: "8080"
-      - key: SHARP_SEARCH_PROXY_HOPS
+      - key: TEARLINE_PROXY_HOPS
         value: "1"
-      - key: SHARP_SEARCH_RATE
+      - key: TEARLINE_RATE
         value: "30"
-      - key: SHARP_SEARCH_ACCESS_KEY
+      - key: TEARLINE_ACCESS_KEY
         sync: false
