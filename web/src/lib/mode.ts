@@ -6,6 +6,4 @@ export const STATIC = import.meta.env.VITE_STATIC === "1";
 export const BRAND = "Tearline";
 export const SLUG = "tearline";
 export const REPO = "https://github.com/Sadat-Rakib";
-// Where this web app's own code lives.
-export const APP_REPO = "https://github.com/Sadat-Rakib/sharp-search-web";
 export const IMAGE = "ghcr.io/sadat-rakib/tearline";
