@@ -4,46 +4,50 @@
 
 <p align="center"><a href="https://tearline-agent.vercel.app">Website</a> · <a href="#install">Install</a> · <a href="#how-it-works">How it works</a> · <a href="#host-it-yourself">Host it yourself</a></p>
 
-## The problem
+## Why I built Tearline
 
-You ask your AI agent to look something up. It finds the right link, opens it, and gets back a page that says "Checking your browser..." or "Access denied".
+If you're tired of AI tools like Claude Code, Codex and others not being able to reach bot-protected sites, I made this.
 
-That page is a bot check. Lots of sites put one in front of their content to keep robots out. Your agent is a robot, so it gets stopped at the door. It never sees the real page, and it either gives up or makes up an answer.
+I was building my startup and my agents needed to read the web. They kept hitting the same wall. They'd find the right link, open it, and get "Checking your browser..." instead of the page. In my tests, Claude Code's built-in fetch got through 8 of 64 bot-protected pages.
 
-The usual fix is to run a whole hidden Chrome browser so the agent looks more like a person. That works sometimes, but it's slow (several seconds a page), it eats over a gigabyte of memory, and it's one more heavy thing to keep running.
+So I tried what was already out there.
 
-Search has its own version of the problem. Most search tools for agents need an API key, a paid plan, or both.
+- **Hosted search APIs** like Exa work well, but you need an account and an API key, you pay as you go, and every search goes through someone else's servers.
+- **Headless browser tools** like Scrapling, Playwright MCP and wigolo run a hidden Chrome. They're slow, up to 7 seconds a page, and heavy, up to 2.7 GB of memory. They still missed a lot of pages.
+- **Free search tools** were hit or miss. DuckDuckGo MCP found the right page in 0 of 30 test searches.
+- **Most of them are bloated.** Every tool sends its description with every request your agent makes. Playwright MCP adds about 22,000 characters. Scrapling adds about 50,000. That's context your agent could have spent on the actual work.
 
-## The fix
+None of them did what I needed: read the page, fast, for free, on my own machine. So I built my own.
 
-Tearline is a small tool your agent plugs into. It gives the agent two things:
+## What Tearline does differently
 
-- **search**: look something up on the web
-- **fetch**: open a page and get it back as clean, readable text
+- **It gets past the bot check.** It runs the site's check script in a locked sandbox, gets the answer, and asks for the real page. No browser. It read 42 of 64 protected pages, more than any other tool I tested that runs on your own machine.
+- **It reads Reddit.** Reddit puts a bot check in front of its pages, and most fetch tools get blocked there. Tearline gets through.
+- **It's fast and light.** About a second a page and 235 MB of memory.
+- **Search is free and it works.** Tearline runs its own search engine inside the container. It asks several search engines at once and merges the results. It found the right page in 30 of 30 test searches. No account, no key.
+- **It stays out of the way.** Two tools, `search` and `fetch`, described in 974 characters.
+- **It works with what you already use.** Claude Code, Codex, Cursor, VS Code, OpenCode, or any app that supports MCP, including free ones. Tearline itself costs nothing.
 
-Here's the simple version of how it gets past the door.
-
-A bot check is like a doorman who hands you a little puzzle and only lets you in once you solve it. A normal browser solves the puzzle without you noticing. Most agent tools don't solve it at all, so they're stuck outside.
-
-Tearline takes the puzzle, solves it in a locked room where the puzzle can't touch anything else, and then walks in with the answer. No full browser needed. It also knocks the way Safari does, so many sites don't hand it a puzzle in the first place. If a site still says no, it tries again the way a Slack or iMessage link preview would, since sites usually let those through.
-
-For search, Tearline runs its own small search engine inside the box. It asks several search engines at once and merges what they say, so you don't need a key or an account anywhere.
-
-## How well it works
-
-These numbers come from a benchmark against 64 bot-protected pages and 30 test searches:
-
-- It read **42 of 64** pages that are protected by bot checks. Claude Code's built-in fetch read 8.
-- It found the right page in the top 5 for **30 of 30** test searches.
-- A page takes about **one second**.
-- It uses about **235 MB** of memory. Tools that run a hidden browser use 800 MB to 2.7 GB.
+### How it compares
 
 <picture>
   <source media="(max-width: 767px)" srcset="docs/bench-stacked.svg">
   <img src="docs/bench.svg" width="100%" alt="Bot-protected pages fetched, out of 64: Exa 69%, Tearline 66%, Scrapling stealth 48%, mcp-searxng 38%, Scrapling HTTP 33%, wigolo 31%, DuckDuckGo MCP 23%, Fetch MCP 16%, open-webSearch 13%, Claude Code 13%, Playwright MCP 9%. Peak memory: Tearline 235 MB against 773 MB to 2,682 MB for tools that run a headless browser.">
 </picture>
 
-It can't read everything. Sites that need you to log in, or that use the hardest checks, still say no.
+| | Protected pages read | Search hits | Time per page | Memory | Tool text |
+|---|--:|--:|--:|--:|--:|
+| **Tearline** | **42/64** | **30/30** | **0.95 s** | **235 MB** | **974** |
+| Exa (hosted, needs a key) | 44/64 | 29/30 | 0.52 s | n/a | 2,430 |
+| Scrapling stealth (browser) | 31/64 | n/a | 6.68 s | 1,226 MB | 49,861 |
+| mcp-searxng with FlareSolverr (browser) | 24/64 | 29/30 | 2.42 s | 1,243 MB | 7,602 |
+| wigolo (browser) | 20/64 | 7/30 | 3.67 s | 2,682 MB | 36,043 |
+| Claude Code built-in | 8/64 | 24/30 | 2.18 s | n/a | 2,024 |
+| Playwright MCP (browser) | 6/64 | n/a | 0.82 s | 773 MB | 22,260 |
+
+Exa reads two more pages than Tearline, but it needs an account and a key, and your searches go through their servers. Tearline runs on your machine.
+
+It can't read everything. Pages that need you to log in, and sites with the toughest checks, still say no.
 
 ## Install
 
