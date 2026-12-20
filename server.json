@@ -4,7 +4,7 @@
   "title": "Tearline",
   "description": "Web search and page fetching, passing bot challenges. No config, no API keys.",
   "repository": {
-    "url": "https://github.com/Sadat-Rakib/sharp-search-web",
+    "url": "https://github.com/Sadat-Rakib/tearline",
     "source": "github"
   },
   "version": "1.0.0",

@@ -56,6 +56,6 @@ jobs:
           labels: |
             ${{ steps.meta.outputs.labels }}
             org.opencontainers.image.title=Tearline
-            org.opencontainers.image.source=https://github.com/Sadat-Rakib/sharp-search-web
+            org.opencontainers.image.source=https://github.com/Sadat-Rakib/tearline
           cache-from: type=gha
           cache-to: type=gha,mode=max
