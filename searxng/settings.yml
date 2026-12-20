@@ -9,7 +9,7 @@ use_default_settings:
       - brave.videos
       - brave.news
 general:
-  contact_url: https://github.com/Sadat-Rakib/sharp-search-web
+  contact_url: https://tearline-agent.vercel.app
 server:
   limiter: false
   image_proxy: false
