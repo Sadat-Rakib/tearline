@@ -8,7 +8,9 @@
 
 If you're tired of AI tools like Claude Code, Codex and others not being able to reach bot-protected sites, I made this.
 
-I was building my startup and my agents needed to read the web. They kept hitting the same wall. They'd find the right link, open it, and get "Checking your browser..." instead of the page. In my tests, Claude Code's built-in fetch got through 8 of 64 bot-protected pages.
+Scroll any feed and you'll see tool after tool for AI search and scraping. Most of them want a monthly plan or an API key before you can even try them. The free ones run a whole hidden browser, or they hit a bot check and give up.
+
+I ran into this while building my startup. My agents needed to read the web, and they kept hitting the same wall. They'd find the right link, open it, and get "Checking your browser..." instead of the page. In my tests, Claude Code's built-in fetch got through 8 of 64 bot-protected pages.
 
 So I tried what was already out there.
 
@@ -17,7 +19,7 @@ So I tried what was already out there.
 - **Free search tools** were hit or miss. DuckDuckGo MCP found the right page in 0 of 30 test searches.
 - **Most of them are bloated.** Every tool sends its description with every request your agent makes. Playwright MCP adds about 22,000 characters. Scrapling adds about 50,000. That's context your agent could have spent on the actual work.
 
-None of them did what I needed: read the page, fast, for free, on my own machine. So I built my own.
+None of them did what I needed: read the page, fast, for free, on my own machine. So I built my own. Tearline needs no plan, no key and no signup, and it runs with the AI coding tool you already use. You keep your money, your time and your data.
 
 ## What Tearline does differently
 

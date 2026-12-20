@@ -115,6 +115,7 @@ export default function Landing() {
           <Intro />
         </Hero>
         <Strip />
+        <Why />
         <Features />
         <Connect />
         <Api />
@@ -129,6 +130,7 @@ export default function Landing() {
 // MARK: Hero
 
 const MENU = [
+  { href: "#why", label: `Why ${BRAND}`, note: "The story" },
   { href: "#features", label: "Features", note: "What it does" },
   { href: "#connect", label: "Connect an agent", note: "MCP" },
   { href: "#api", label: "API", note: "JSON" },
@@ -355,6 +357,74 @@ function Strip() {
         ])}
       </div>
     </div>
+  );
+}
+
+// MARK: Why
+
+const USUAL = [
+  "A monthly plan or an API key before your first search",
+  "A hidden browser that's slow and eats memory",
+  "Stuck at \"Checking your browser...\" on protected pages",
+  "Your searches go through someone else's servers",
+];
+const OURS = [
+  "No plan, no key, no signup",
+  "About a second a page, in 235 MB of memory",
+  "Read 42 of 64 bot-protected pages in testing",
+  "Runs on your machine, with the AI coding tool you already use",
+];
+
+function Why() {
+  const [ref, inView] = useInView<HTMLElement>();
+  return (
+    <section id="why" ref={ref} className="lp-section lp-why">
+      <div className={`lp-reveal ${inView ? "is-in" : ""}`}>
+        <div className="lp-kicker">Why {BRAND}</div>
+        <h2 className="lp-serif lp-why__title">Your agent shouldn't need a paid plan to read a web page.</h2>
+        <p className="lp-why__story">
+          Scroll any feed and you'll see tool after tool for AI search and scraping. Most want a monthly plan or an API
+          key before you can try them. The free ones run a whole hidden browser, or they hit a bot check and give up. I
+          needed my agents to read the web while building my startup, so I built {BRAND}. It's free, it needs no key or
+          signup, and it runs on your own machine with the AI coding tool you already use. You keep your money, your
+          time and your data.
+        </p>
+      </div>
+      <div className={`lp-why__grid lp-reveal ${inView ? "is-in" : ""}`} style={{ transitionDelay: "80ms" }}>
+        <div className="lp-why__card">
+          <div className="lp-why__head">
+            <b>The usual way</b>
+            <span className="lp-why__tag lp-why__tag--bad">Costs you</span>
+          </div>
+          <ul>
+            {USUAL.map((line) => (
+              <li key={line}>
+                <span className="lp-why__icon lp-why__icon--bad" aria-hidden="true">
+                  <svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+                </span>
+                {line}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="lp-why__card lp-why__card--ours">
+          <div className="lp-why__head">
+            <b>{BRAND}</b>
+            <span className="lp-why__tag lp-why__tag--good">Free</span>
+          </div>
+          <ul>
+            {OURS.map((line) => (
+              <li key={line}>
+                <span className="lp-why__icon lp-why__icon--good" aria-hidden="true">
+                  <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>
+                </span>
+                {line}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
   );
 }
 
